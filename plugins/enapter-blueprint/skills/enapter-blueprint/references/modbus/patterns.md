@@ -18,7 +18,40 @@ function reconnect()
 end
 ```
 
+
 ## Read as many registers as possible in one request
+
+### Same register type → use a single typed read
+
+When all registers are the same type (e.g. all input registers), merge them into one call using the appropriate typed function (`read_inputs`, `read_holdings`, etc.). Do NOT use `client:read` with multiple queries of the same type.
+
+```lua
+-- Registers map:
+-- ## HOLDING
+-- 0 (float32): Pressure
+-- 2 (float32): Temperature
+-- 4 (float32): Humidity
+-- 44 (float32): Voltage
+-- 56 (float32): Current
+
+-- BAD: multiple separate reads
+for name, reg in pairs(holding_registers) do
+    local data, err = client:read_holdings(conn_cfg.address, reg.addr, reg.count, 500)
+end
+
+-- BAD: client:read with multiple queries of the same type
+local results, err = client:read({
+    { type='holdings', addr=conn_cfg.address, reg=0, count=6, timeout=500 },
+    { type='holdings', addr=conn_cfg.address, reg=44, count=14, timeout=500 },
+})
+
+-- GOOD: single read covering the full range
+local data, err = client:read_holdings(conn_cfg.address, 0, 58, 500)
+```
+
+### Mixed register types → use `client:read` with one query per type
+
+Use `client:read` only when you need to read different register types (e.g. holdings + inputs, or inputs + discrete_inputs). Merge all registers of the same type into one query.
 
 ```lua
 -- Registers map:
@@ -32,7 +65,7 @@ end
 -- 100 (uint16): Warning Flag
 -- 101 (uint16): Error Flag
 
--- BAD
+-- BAD: separate reads per register
 for name, reg in pairs(holding_registers) do
     local data, err = client:read_holdings(conn_cfg.address, reg.addr, reg.count, 500)
 end
@@ -40,17 +73,20 @@ for name, reg in pairs(input_registers) do
     local data, err = client:read_inputs(conn_cfg.address, reg.addr, reg.count, 500)
 end
 
--- GOOD
+-- BAD: client:read with multiple queries of the same type
+local results, err = client:read({
+    { type='holdings', addr=addr, reg=0, count=6, timeout=500 },
+    { type='holdings', addr=addr, reg=44, count=14, timeout=500 },
+    { type='inputs',  addr=addr, reg=100, count=1, timeout=500 },
+    { type='inputs',  addr=addr, reg=101, count=1, timeout=500 },
+})
+
+-- GOOD: one query per register type, each covering the full range
 function fetch_metrics(client)
   local addr = conn_cfg.address
   local queries = {
-    { type='holdings', addr=addr, reg=0, count=2, timeout=500 },
-    { type='holdings', addr=addr, reg=2, count=2, timeout=500 },
-    { type='holdings', addr=addr, reg=4, count=2, timeout=500 },
-    { type='holdings', addr=addr, reg=44, count=2, timeout=500 },
-    { type='holdings', addr=addr, reg=56, count=2, timeout=500 },
-    { type='inputs',  addr=addr, reg=100, count=1, timeout=500 },
-    { type='inputs',  addr=addr, reg=101, count=1, timeout=500 },
+    { type='holdings', addr=addr, reg=0, count=58, timeout=500 },
+    { type='inputs',  addr=addr, reg=100, count=2, timeout=500 },
   }
   return read_data(client, queries)
 end
@@ -73,7 +109,7 @@ end
 Modbus registers can store data of different types:
 
 | Register | Data Type     | Number of registers |
-|----------|---------------|---------------------|
+| -------- | ------------- | ------------------- |
 | Holding  | 32-bit float  | 2                   |
 | Holding  | 32-bit (u)int | 2                   |
 | Input    | 16-bit (u)int | 1                   |
