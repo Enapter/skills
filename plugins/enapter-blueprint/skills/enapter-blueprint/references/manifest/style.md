@@ -42,6 +42,18 @@ command_groups: ... # if commands are present
 - Always declare `conn_alerts` as type `alerts` (not telemetry directly).
 - Use consistent enum keys matching Lua script values exactly.
 
+## Icon Selection
+
+The `icon` field must use either:
+- An **Enapter icon** (prefix `enapter-`): preferred when a matching icon exists — see [`icons.md`](icons.md) for the full catalog with preview URLs and a quick-lookup table.
+- A **Material Community icon**: https://static.enapter.com/rn/icons/material-community.html (no prefix needed).
+
+**Workflow:**
+1. Check the "Quick Lookup by Device Type" table in `icons.md` first.
+2. If one clear match → use it.
+3. If several plausible options → show them to the user with PNG preview URLs and ask them to pick.
+4. If no good match → fall back to `enapter-module-din-1` or `enapter-plc` and note the limitation.
+
 ## YAML Conventions
 
 - Use 2-space indentation.

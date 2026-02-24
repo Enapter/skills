@@ -44,6 +44,19 @@ Need to write manifest?
 ├─ Device profiles → profiles
 ```
 
+### "I need to choose an icon for the manifest"
+
+Always load `manifest/icons.md` before setting the `icon:` field. Then:
+
+```
+Choosing icon:
+├─ Check "Quick Lookup by Device Type" table in icons.md
+│   ├─ One clear match found → use it
+│   ├─ Multiple plausible options → show user PNG previews and ask them to choose
+│   └─ No good match → use enapter-module-din-1 or enapter-plc, note to user
+└─ Only fall back to Material Community icons if no Enapter icon fits at all
+```
+
 ### "I need to adjust my blueprint to implement Enapter Profiles"
 
 ```
