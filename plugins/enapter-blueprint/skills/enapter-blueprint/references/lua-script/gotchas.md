@@ -4,6 +4,28 @@
 
 It must be always `main.lua` and declared as `main.lua` in manifest.yml respectively.
 
+## Don't write obvious comments in code
+
+Never add section dividers, banners, or header comments that just repeat what the code already says:
+
+```lua
+-- BAD: comment just repeats the function name
+-- ============================================================
+-- Properties
+-- ============================================================
+function send_properties()
+
+-- BAD: comment adds no information
+-- Send telemetry to Enapter Cloud
+function send_telemetry()
+
+-- GOOD: comment explains the non-obvious "why"
+-- HAT520N returns frequency scaled by 0.1, unlike voltage which uses 0.01
+local freq = data[8] * 0.1
+```
+
+**Rule: if removing the comment loses no information, remove it.** Comments should explain *why*, not *what*.
+
 ## Include required metrics into telemetry
 
 - `status` - always string, all values must be desribed in manifest
