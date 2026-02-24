@@ -5,6 +5,7 @@
 - Use `snake_case` for all field names (telemetry keys, property keys, alert names, command names, argument names, configuration group/parameter names).
 - Use `display_name` values in **Title Case** (e.g. `Battery Voltage`, not `battery voltage`).
 - Alert names should be lowercase snake_case matching their meaning (e.g. `communication_failed`, `overtemperature`).
+- Numeric counts in names must be separated by underscore (e.g. `source_1_closed`, `phase_2_voltage`, not `source1_closed`, `phase2_voltage`).
 
 ## Ordering Convention
 
