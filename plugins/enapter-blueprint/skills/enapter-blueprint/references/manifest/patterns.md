@@ -54,7 +54,7 @@ Before finalizing the manifest:
 - [ ] `implements` references known profiles only, or is empty with documentation note
 - [ ] `telemetry.status` defined with proper enum and colors from recommendations
 - [ ] **NO both `status` AND `state`** - never have both fields in telemetry (merge state into status enum)
-- [ ] `telemetry.conn_alerts` defined with `type: alerts`
+- [ ] `telemetry.conn_alerts` defined with `type: alerts` if device has operational alerts (see [lua-script/patterns.md](../lua-script/patterns.md#when-to-use-conn_alerts))
 - [ ] All numeric telemetry has `type` and `unit`
 - [ ] Command arguments do NOT have `unit` field
 - [ ] All alerts have `severity` and `display_name`

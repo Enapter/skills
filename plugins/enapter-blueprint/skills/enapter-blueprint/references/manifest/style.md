@@ -39,7 +39,7 @@ command_groups: ... # if commands are present
 ## Telemetry Field Conventions
 
 - Always declare a `status` field with an explicit enum.
-- Always declare `conn_alerts` as type `alerts` (not telemetry directly).
+- Only declare `conn_alerts` (type `alerts`) when the device has its own operational alerts.
 - Use consistent enum keys matching Lua script values exactly.
 
 ## Icon Selection

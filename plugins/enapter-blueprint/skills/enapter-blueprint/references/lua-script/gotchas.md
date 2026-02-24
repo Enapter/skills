@@ -29,8 +29,8 @@ local freq = data[8] * 0.1
 ## Include required metrics into telemetry
 
 - `status` - always string, all values must be desribed in manifest
-- `alerts` - empty array means 'no active alerts', nil array means 'unknown state of alerts' (usually when it's not possible to read data from device)
-- `conn_alerts` - empty array means 'no active connection alerts', nil array means 'unknown state of connection alerts'
+- `alerts` - empty array means 'no active alerts', nil means 'unknown state' (e.g. when communication is lost)
+- `conn_alerts` - optional, only use when the device has its own operational alerts; follows the same empty/nil semantics as `alerts`. See [patterns.md](./patterns.md#when-to-use-conn_alerts) for the decision tree.
 
 ## Do not call `enapter.main` in the end
 
@@ -53,14 +53,13 @@ User should be notified about unexpected behavior via `enapter.log('<Error messa
 5. If read fails:
    - Log error with context
    - Set `status = 'conn_error'`
-   - Set `alerts = { 'communication_failed' }` (reset alerts, not add)
-6. Finalize telemetry object with status, alerts, and conn_alerts
+   - Set `alerts = { 'communication_failed' }`
+6. Finalize telemetry object with `status`, `alerts` and probably `conn_alerts`
 7. Call `enapter.send_telemetry(telemetry)`
 
 **Key points:**
 - Always include `status` field (required in manifest)
-- Always include `conn_alerts` field (required in manifest, type: alerts)
-- Use separate variables: `alerts` for device state, `conn_alerts` for communication
+- Use `conn_alerts` only when the device also has its own operational alerts — see patterns.md for when and how
 - If any communication error occurs, set `status = 'conn_error'`
 - Log errors with context (which register, which device, etc.)
 

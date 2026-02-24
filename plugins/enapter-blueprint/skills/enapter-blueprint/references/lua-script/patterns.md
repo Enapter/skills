@@ -62,15 +62,13 @@ function send_properties()
 end
 
 function send_telemetry()
-  -- device is not configured, set the according connection alert
   if not conn_cfg then
-    enapter.send_telemetry({ status = 'ok', conn_alerts = { 'not_configured' } })
+    enapter.send_telemetry({ status = 'ok', alerts = { 'not_configured' } }) -- or conn_alerts
     return
   end
 
--- device is not connected, set the according connection alert
   if not client then
-    enapter.send_telemetry({ status = 'conn_error', conn_alerts = { 'communication_failed' } })
+    enapter.send_telemetry({ status = 'conn_error', alerts = { 'communication_failed' } }) -- or conn_alerts
     return
   end
 
@@ -95,7 +93,7 @@ end
   local data, err = <some device client read method>
   if err then
     enapter.log('Failed to read data: ' .. err, 'error')
-    return { status = 'conn_error', conn_alerts = { 'communication_failed' }, alerts = {} }
+    return { status = 'conn_error', alerts = { 'communication_failed' } } -- or conn_alerts
   end
 ```
 
@@ -134,58 +132,83 @@ end
 - No forward references needed (function calls come after definitions)
 
 
-## Use conn_alerts along with alerts
+## When to use `conn_alerts`
 
-When device can send its own alerts/errors/warnings (e.g. there is a dedicated Modbus register for that), it's useful to separate these alerts from device connection issues.
+`conn_alerts` is an **optional** dedicated telemetry attribute for separating connection/configuration issues from device-level operational issues.
 
-1. `communication_failed` and `not_configured` are always connection issues, so they belong to `conn_alerts` array:
+### Decision tree
+
+1. List all alerts the blueprint will raise
+2. Classify each alert:
+   - **Connection/config alert**: caused by missing configuration or failed communication with the device (e.g. `not_configured`, `communication_failed`, `modbus_error`, `http_error`, `timeout`)
+   - **Operational alert**: caused by a device-level condition that exists even when communication is working (e.g. `sensor_not_connected`, `overvoltage`, `low_battery`, `door_open`, `overtemperature`, `low_pressure`)
+3. Apply the rule:
+   - **ALL alerts are connection/config** → use `alerts` only, do NOT declare `conn_alerts`
+   - **At least ONE operational alert exists** → use both `conn_alerts` (for connection/config) and `alerts` (for operational)
+
+### How to classify: connection vs operational
+
+Ask: "Does this problem exist at the device level, independent of Modbus/HTTP/serial communication?"
+
+- A sensor physically disconnected from a 1-Wire bus → **operational** (we successfully read Modbus and learned the sensor is missing)
+- A Modbus timeout or connection refused → **connection** (we failed to communicate)
+- Device reports overvoltage via a status register → **operational** (we read data and it says there's a problem)
+- Configuration parameters not set → **connection** (we can't even attempt communication)
+
+### No operational alerts → use `alerts` for everything:
 
 ```lua
 function send_telemetry()
- if not conn_cfg then
+  if not conn_cfg then
+    enapter.send_telemetry({ status = 'ok', alerts = { 'not_configured' } })
+    return
+  end
+
+  if not client then
+    enapter.send_telemetry({ status = 'conn_error', alerts = { 'communication_failed' } })
+    return
+  end
+
+  -- read and send device data normally
+end
+```
+
+### Device has operational alerts → use both `alerts` and `conn_alerts`:
+
+```lua
+function send_telemetry()
+  if not conn_cfg then
     enapter.send_telemetry({ status = 'ok', conn_alerts = { 'not_configured' } })
     return
   end
 
   if not client then
-    enapter.send_telemetry({ status = 'error', conn_alerts = { 'communication_failed' } })
+    enapter.send_telemetry({ status = 'conn_error', conn_alerts = { 'communication_failed' }, alerts = nil })
     return
   end
 
-  -- ....
-  -- Example: parse data from signal register
-  for _, reg in pairs(INT_REGISTERS) do
-    local signals = reg.parser(data[reg.adrr - START_REG + 1] or 0)
-    for _, signal in ipairs(signals) do
-      table.insert(alerts, signal)
-    end
+  local data, err = client:read_holdings(conn_cfg.address, 0, 2, 1000)
+  if err then
+    enapter.log('Failed to read holdings: ' .. err, 'error')
+    enapter.send_telemetry({ status = 'conn_error', conn_alerts = { 'communication_failed' }, alerts = nil })
+    return
   end
 
-  telemetry.status = 'ok'
-  telemetry.alerts = alerts
-  telemetry.conn_alerts = conn_alerts
+  -- parse device-level alerts from data
+  local alerts = {}
+  -- ...
 
-  enapter.send_telemetry(telemetry)
+  enapter.send_telemetry({
+    status      = #alerts > 0 and 'error' or 'ok',
+    alerts      = alerts,
+    conn_alerts = {},
+  })
 end
 ```
 
-2. When one of connection alerts is active, `alerts` state is unknown:
+### Semantics of `alerts` when `conn_alerts` is active
 
-```lua
-  local data, err := client:read_holdings(conn_cfg.address, 0, 2, 1000)
-  if err then
-    conn_alerts = { 'communication_failed' }
-    alerts = nil
-    enapter.log('Failed to read from register 0: '.. err, 'error')
-  end
-  
-  -- some code
+- `alerts = nil` → device state is **unknown** (can't communicate, so we don't know if device has operational issues)
+- `alerts = {}` → device has **no** operational issues (communication succeeded, device is healthy)
 
-  enapter.send_telemetry(
-    { 
-      status = status,
-      conn_alerts = conn_alerts,
-      alerts = alerts
-    }
-  )
-```
+When `conn_alerts` is active (communication failed), always send `alerts = nil`, not `alerts = {}`.

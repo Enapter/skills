@@ -3,21 +3,10 @@
 ## Include required metrics into telemetry field
 
 - `status` - always string, all values must be present in Lua script as well
-- `conn_alerts` - always type `alerts`, with `display_name` and `description`
 
 ### Never have both `status` and `state` in telemetry
 
 If the device has operational states (e.g. `idle`, `running`, `fault`), encode them as enum values of `status` instead of a separate `state` field. Having both is redundant.
-
-### Correct `conn_alerts` declaration
-
-```yaml
-telemetry:
-  conn_alerts:
-    display_name: Connection Alerts
-    description: Alerts indicating connection and configuration issues.
-    type: alerts
-```
 
 ## DO NOT INCLUDE
 
@@ -27,7 +16,7 @@ telemetry:
 
 ## List all alerts
 
-The highest-level field `alerts` must describe alerts both from `telemetry.alerts` and `telemetry.conn_alerts` from Lua script.
+The highest-level `alerts` section must list every alert name that can appear in `telemetry.alerts` and, if used, `telemetry.conn_alerts`.
 
 ## Use only known icons
 
@@ -49,5 +38,3 @@ icon: enapter-gauge
 # Add an icon from community list
 icon: play-circle
 ```
-
-
