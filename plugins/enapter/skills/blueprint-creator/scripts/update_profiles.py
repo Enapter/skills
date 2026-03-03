@@ -3,7 +3,7 @@
 Regenerates references/profiles/catalog.md from the Enapter profiles GitHub repository.
 
 Usage:
-    python3 .claude/skills/enapter-blueprint/scripts/update_profiles.py
+    python3 .claude/skills/blueprint-creator/scripts/update_profiles.py
 
 Requirements: python3, curl (or requests library if available)
 """
@@ -141,7 +141,7 @@ def build_catalog(files: list[str]) -> str:
         '# Enapter Profiles Catalog',
         '',
         f'Auto-generated from https://github.com/{REPO}',
-        'Run `.claude/skills/enapter-blueprint/scripts/update_profiles.py` to refresh.',
+        'Run `.claude/skills/blueprint-creator/scripts/update_profiles.py` to refresh.',
         '',
         '## Table of Contents',
         '',

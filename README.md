@@ -11,6 +11,6 @@ npx skills add Enapter/skills
 ### Claude Code
 
 ```bash
-claude plugin install enapter-blueprint@skills
+claude plugin install enapter@skills
 ```
 

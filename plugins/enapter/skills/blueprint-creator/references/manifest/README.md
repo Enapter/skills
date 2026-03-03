@@ -15,8 +15,8 @@ Manifest file is an essential part of any device blueprint. It describes the dev
 4. `commands`
     - commands which can be performed on the device. An example is "Turn on engine".
 5. `configuration`
-    - configuration parameters which needed to deice works. Examples are "Connection URI", "Modbus Address".
- 
+    - configuration parameters which needed to device works. Examples are "Connection URI", "Modbus Address".
+
 ## Core Concepts
 
 - The file is based on YAML standard.
@@ -24,7 +24,7 @@ Manifest file is an essential part of any device blueprint. It describes the dev
 - `manifest.yml` must satisfy [the v3 schema](./schema.json).
 - The telemetry metrics, properties and alerts must be the same as in a corresponding Lua script.
 - The commands must be same as (first argument of `enapter.register_command_handler`) in a corresponding Lua script.
-- The configuration groups AND paramaters must be the same as in a corresponding Lua script.
+- The configuration groups AND parameters must be the same as in a corresponding Lua script.
 
 ## Reading Order
 
@@ -33,4 +33,3 @@ Manifest file is an essential part of any device blueprint. It describes the dev
 3. Read [configuration.md](./configuration.md) for device configuration use cases and best practices.
 4. Read [style.md](./style.md) for manifest's YAML style guide.
 5. Read [gotchas.md](./gotchas.md) for troubleshooting.
-

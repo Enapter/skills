@@ -9,9 +9,9 @@
     },
     "plugins": [
       {
-        "name": "enapter-blueprint",
-        "source": "./plugins/enapter-blueprint",
-        "description": "Adds a /enapter-blueprint skill for creating Enapter Blueprints"
+        "name": "enapter",
+        "source": "./plugins/enapter",
+        "description": "Adds a /blueprint-creator skill for creating Enapter Blueprints"
       }
     ]
   }

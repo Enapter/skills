@@ -1,0 +1,64 @@
+# Lua Script Best Practices & Troubleshooting
+
+## Lua script name
+
+It must be always `main.lua` and declared as `main.lua` in manifest.yml respectively.
+
+## Don't write obvious comments in code
+
+Never add section dividers, banners, or header comments that just repeat what the code already says:
+
+```lua
+-- BAD: comment just repeats the function name
+-- ============================================================
+-- Properties
+-- ============================================================
+function send_properties()
+
+-- BAD: comment adds no information
+-- Send telemetry to Enapter Cloud
+function send_telemetry()
+
+-- GOOD: comment explains the non-obvious "why"
+-- HAT520N returns frequency scaled by 0.1, unlike voltage which uses 0.01
+local freq = data[8] * 0.1
+```
+
+**Rule: if removing the comment loses no information, remove it.** Comments should explain *why*, not *what*.
+
+## Include required metrics into telemetry
+
+- `status` - always string, all values must be described in manifest
+- `alerts` - empty array means 'no active alerts', nil means 'unknown state' (e.g. when communication is lost)
+- `conn_alerts` - optional, only use when the device has its own operational alerts; follows the same empty/nil semantics as `alerts`. See [patterns.md](./patterns.md#when-to-use-conn_alerts) for the decision tree.
+
+## Do not call `enapter.main` in the end
+
+This method is always called automatically, no need to call it manually.
+
+## Periods for scheduling telemetry and properties
+
+- properties - send every 30 seconds
+- telemetry - send every second
+
+## Log errors
+
+User should be notified about unexpected behavior via `enapter.log('<Error message>', 'error')`
+
+## Command Handler Pattern
+1. Function name: `cmd_<command_name>` matching manifest command name
+2. Signature: `function cmd_name(ctx, args)`
+3. Validate required arguments first: `if not args.param then ctx.error('...') end`
+4. Type coercion for numeric arguments: `tonumber(args.power)`
+5. Ensure connection exists, attempt reconnect if needed
+6. Execute command via protocol client
+7. Use `ctx.error(message)` for failures
+8. Use `ctx.log(message)` for success messages
+9. **Register in `enapter.main()`** with `enapter.register_command_handler()`
+
+**Command Handler Best Practices:**
+- Always validate arguments before using
+- Check connection is available
+- Log meaningful messages (include values, units in user-friendly format)
+- Use `ctx.error()` for user-facing error messages (these appear in UI)
+- Use `enapter.log()` for debug messages (developer-facing)
