@@ -53,14 +53,27 @@ function reconnect()
     return
   end
 end
+```
 
-function send_properties()
-  -- read device properties (e.g. serial number, firmware version, etc.)
-  -- OR send constants like vendor and model
-  -- using enapter.send_properties()
+## `send_telemetry` pattern
 
-end
+Steps:
+1. Check `conn_cfg` exists (not configured) → send status with `not_configured` alert and return
+2. Check `client` exists (disconnected) → send status with `communication_failed` alert and return
+3. Read real-time data from device via appropriate protocol
+4. If read fails → log error, send `conn_error` status with `communication_failed` alert, return
+5. If read succeeds → populate `telemetry` table with parsed values
+6. Determine device-level alerts from parsed data
+7. Finalize telemetry with `status`, `alerts` (and `conn_alerts` if applicable)
+8. Call `enapter.send_telemetry(telemetry)`
 
+**Key points:**
+- Always include `status` field (required in manifest)
+- If any communication error occurs, set `status = 'conn_error'`
+- Log errors with context (which register, which device, etc.)
+- Use `conn_alerts` only when the device also has its own operational alerts — see [When to use conn_alerts](#when-to-use-conn_alerts)
+
+```lua
 function send_telemetry()
   if not conn_cfg then
     enapter.send_telemetry({ status = 'ok', alerts = { 'not_configured' } }) -- or conn_alerts
@@ -72,29 +85,44 @@ function send_telemetry()
     return
   end
 
-  -- read device data
-  -- parse it according to device documentation
-  -- put parsed data into `telemetry` table under names from manifest
-  -- call enapter.send_telemetry(telemetry)
-end
-
-function cmd_some_device_command(ctx, args)
-  -- use ctx lib for command logs, error responses
-  -- check required arguments presence
-end
-
--- other helper functions
-
-```
-
-## Handle device data reading
-
-```lua
   local data, err = <some device client read method>
   if err then
     enapter.log('Failed to read data: ' .. err, 'error')
-    return { status = 'conn_error', alerts = { 'communication_failed' } } -- or conn_alerts
+    enapter.send_telemetry({ status = 'conn_error', alerts = { 'communication_failed' } }) -- or conn_alerts
+    return
   end
+
+  local telemetry = {
+    status = 'ok',
+    alerts = {},
+  }
+
+  -- parse data according to device documentation
+  -- put parsed values into telemetry table under names from manifest
+  -- determine device-level alerts from parsed data
+
+  enapter.send_telemetry(telemetry)
+end
+```
+
+## `send_properties` pattern
+
+```lua
+function send_properties()
+  if not client then
+    return
+  end
+
+  -- read device properties (e.g. serial number, firmware version, etc.)
+  -- OR send constants like vendor and model
+
+  enapter.send_properties({
+    vendor = 'Some Vendor',
+    model = '...',
+    serial_number = '...',
+    firmware_version = '...',
+  })
+end
 ```
 
 ## Handle device commands

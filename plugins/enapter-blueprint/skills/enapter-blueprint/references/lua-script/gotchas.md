@@ -43,25 +43,7 @@ This method is always called automatically, no need to call it manually.
 
 ## Log errors
 
-User should be notified about unexpected behavior via `enapter.log('<Error message>', 'error')
-
-## Send Telemetry Pattern
-1. Check `conn_cfg` exists (not configured) → send status with `not_configured` alert
-2. Check `client` exists (disconnected) → send status with `communication_failed` alert
-3. Read real-time data from device via appropriate protocol
-4. If read succeeds, populate `telemetry` table with all values
-5. If read fails:
-   - Log error with context
-   - Set `status = 'conn_error'`
-   - Set `alerts = { 'communication_failed' }`
-6. Finalize telemetry object with `status`, `alerts` and probably `conn_alerts`
-7. Call `enapter.send_telemetry(telemetry)`
-
-**Key points:**
-- Always include `status` field (required in manifest)
-- Use `conn_alerts` only when the device also has its own operational alerts — see patterns.md for when and how
-- If any communication error occurs, set `status = 'conn_error'`
-- Log errors with context (which register, which device, etc.)
+User should be notified about unexpected behavior via `enapter.log('<Error message>', 'error')`
 
 ## Command Handler Pattern
 1. Function name: `cmd_<command_name>` matching manifest command name
