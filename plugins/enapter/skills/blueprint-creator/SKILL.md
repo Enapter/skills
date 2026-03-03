@@ -1,5 +1,5 @@
 ---
-name: enapter-blueprint
+name: blueprint-creator
 description: Enapter Blueprint skill covering Lua script, manifest, profiles, publishing to Marketplace. Use for any Enapter Blueprint development task.
 references:
   - lua-script

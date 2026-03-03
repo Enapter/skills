@@ -1,7 +1,7 @@
 # Enapter Profiles Catalog
 
 Auto-generated from https://github.com/Enapter/profiles
-Run `.claude/skills/enapter-blueprint/scripts/update_profiles.py` to refresh.
+Run `.claude/skills/blueprint-creator/scripts/update_profiles.py` to refresh.
 
 ## Table of Contents
 

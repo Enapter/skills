@@ -65,5 +65,5 @@ See [catalog.md](./catalog.md) for the full list of available device profiles an
 Run the update script to regenerate `catalog.md` from the latest GitHub data:
 
 ```bash
-.claude/skills/enapter-blueprint/scripts/update_profiles.py
+.claude/skills/blueprint-creator/scripts/update_profiles.py
 ```
