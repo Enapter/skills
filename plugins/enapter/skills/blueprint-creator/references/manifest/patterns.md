@@ -44,6 +44,32 @@ Use units from the [UCUM](https://ucum.org/) standard. Common examples:
 > **Note**: Do NOT use `C` for Celsius (it means Coulomb) — use `Cel`. Do NOT use `F` for Fahrenheit (it means Farad). Set `allow_unit_c: true` or `allow_unit_f: true` in the manifest if unavoidable.
 
 
+## Standard communication alerts
+
+Every blueprint with device connection should declare `not_configured` and `communication_failed` alerts:
+
+```yaml
+alerts:
+  not_configured:
+    display_name: Not Configured
+    severity: info
+    description: Connection parameters are not configured.
+  communication_failed:
+    display_name: Communication Failed
+    severity: error
+    description: Connection to the device has failed.
+    grace_period: 15s
+    troubleshooting:
+      - Double check the physical connection.
+      - Ensure that Modbus address is the same as in your device.
+      - >
+        Ensure that the UCM's hardware configuration matches your
+        device's connection configuration.
+```
+
+- `not_configured` uses `info` severity — the device is simply awaiting setup, not in a faulty state.
+- `communication_failed` uses `error` severity with a `grace_period` to avoid flapping on transient failures.
+
 ## Validation Checklist
 
 Before finalizing the manifest:
