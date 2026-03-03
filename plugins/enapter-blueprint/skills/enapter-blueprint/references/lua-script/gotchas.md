@@ -28,7 +28,7 @@ local freq = data[8] * 0.1
 
 ## Include required metrics into telemetry
 
-- `status` - always string, all values must be desribed in manifest
+- `status` - always string, all values must be described in manifest
 - `alerts` - empty array means 'no active alerts', nil means 'unknown state' (e.g. when communication is lost)
 - `conn_alerts` - optional, only use when the device has its own operational alerts; follows the same empty/nil semantics as `alerts`. See [patterns.md](./patterns.md#when-to-use-conn_alerts) for the decision tree.
 

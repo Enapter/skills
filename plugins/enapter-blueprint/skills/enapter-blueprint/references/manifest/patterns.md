@@ -12,9 +12,9 @@ Use ONLY blueprints with a `blueprint_spec: device/3.0` as a reference.
 
 Always check the manifest against the [schema](schema.json).
 
-## Use `implemented_profiles`
+## Use `implements`
 
-If user wants integrate their device with different parts of the Enapter platform (e.g. using Enpter Rules) and ensure its interoperability across different device vendors and models, use of [Enapter Device profiles](../profiles).
+If user wants integrate their device with different parts of the Enapter platform (e.g. using Enapter Rules) and ensure its interoperability across different device vendors and models, use of [Enapter Device profiles](../profiles).
 
 
 ## Use `configuration`
@@ -26,20 +26,20 @@ Mandatory when the blueprint should implement device connection logic e.g. read 
 
 Use units from the [UCUM](https://ucum.org/) standard. Common examples:
 
-| Quantity | Unit symbol |
-|---|---|
-| Power | `W`, `kW`, `MW` |
-| Energy | `Wh`, `kWh`, `MWh` |
-| Voltage | `V` |
-| Current | `A` |
-| Frequency | `Hz` |
-| Temperature (Celsius) | `Cel` |
-| Pressure (Pascal) | `Pa`, `kPa`, `bar` |
-| Percentage | `%` |
-| Apparent power | `VA` |
-| Reactive power | `VAR` |
-| Resistance | `Ohm` |
-| Capacity | `Ah` |
+| Quantity              | Unit symbol        |
+| --------------------- | ------------------ |
+| Power                 | `W`, `kW`, `MW`    |
+| Energy                | `Wh`, `kWh`, `MWh` |
+| Voltage               | `V`                |
+| Current               | `A`                |
+| Frequency             | `Hz`               |
+| Temperature (Celsius) | `Cel`              |
+| Pressure (Pascal)     | `Pa`, `kPa`, `bar` |
+| Percentage            | `%`                |
+| Apparent power        | `VA`               |
+| Reactive power        | `VAR`              |
+| Resistance            | `Ohm`              |
+| Capacity              | `Ah`               |
 
 > **Note**: Do NOT use `C` for Celsius (it means Coulomb) — use `Cel`. Do NOT use `F` for Fahrenheit (it means Farad). Set `allow_unit_c: true` or `allow_unit_f: true` in the manifest if unavoidable.
 
