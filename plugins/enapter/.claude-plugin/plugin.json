@@ -1,6 +1,6 @@
 {
     "name": "enapter",
-    "description": "Enapter Blueprint development tools",
+    "description": "Enapter Blueprint and Rule Engine development tools",
     "author": {
       "name": "Enapter",
       "url": "https://www.enapter.com"
@@ -8,5 +8,5 @@
     "homepage": "https://github.com/Enapter/skills",
     "repository": "https://github.com/Enapter/skills",
     "license": "MIT",
-    "keywords": ["enapter", "blueprint", "iot", "sdk", "ems"]
+    "keywords": ["enapter", "blueprint", "rule", "automation", "iot", "sdk", "ems"]
   }

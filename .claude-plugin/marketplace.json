@@ -1,17 +1,17 @@
 {
-    "name": "skills",
-    "owner": {
-      "name": "Enapter",
-      "url": "https://github.com/Enapter"
-    },
-    "metadata": {
-        "description": "Agent skills from Enapter Team"
-    },
-    "plugins": [
-      {
-        "name": "enapter",
-        "source": "./plugins/enapter",
-        "description": "Adds a /blueprint-creator skill for creating Enapter Blueprints"
-      }
-    ]
-  }
+  "name": "skills",
+  "owner": {
+    "name": "Enapter",
+    "url": "https://github.com/Enapter"
+  },
+  "metadata": {
+    "description": "Agent skills from Enapter Team"
+  },
+  "plugins": [
+    {
+      "name": "enapter",
+      "source": "./plugins/enapter",
+      "description": "Adds skills for integrating devices into Enapter EMS and automating them."
+    }
+  ]
+}
