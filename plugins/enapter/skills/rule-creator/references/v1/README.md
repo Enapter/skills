@@ -1,6 +1,6 @@
 # Rule Engine v1 Skill Reference
 
-Use this skill when writing/rewriting a rule for **Enapter Gateway 2.x.x**.
+Use this skill when writing/rewriting a rule for **Enapter Gateway 2.x.x** OR **Enapter Gateway 3.x.x**.
 
 ## Overview
 
