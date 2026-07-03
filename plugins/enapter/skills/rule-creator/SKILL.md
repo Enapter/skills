@@ -14,9 +14,9 @@ Consolidated skill for writing Enapter Rules. Use decision trees below to find t
 
 ## Workflow
 
-1. Confirm the target Enapter Gateway version — it decides which Rule Engine API applies.
+1. Confirm the target Enapter Gateway AND Rule Engine version.
 2. If unfamiliar with rules, read `overview.md` first.
-3. Load `v1/` or `v3/` reference matching the Gateway version.
+3. Load `v1/` or `v3/` reference matching the Rule Engine version.
 4. If the rule controls a specific device, read `devices/README.md`.
 5. Write the rule as a single Lua script following the patterns and gotchas in the loaded version reference.
 
@@ -26,8 +26,15 @@ Consolidated skill for writing Enapter Rules. Use decision trees below to find t
 
 ```
 Which Gateway version is this rule for?
-├─ Gateway 2.x.x → Rule Engine v1 → references/v1/
-├─ Gateway 3.x.x → Rule Engine v3 → references/v3/
+├─ Gateway 2.x.x
+│   └─ ONLY Rule Engine v1 is supported → references/v1/
+├─ Gateway 3.x.x
+│   ├─ User explicitly asked for v1 (literally names "v1"/"Rule API v1") → references/v1/
+│   ├─ Rule is being ported/migrated/kept-behaving-the-same from a Gateway 2.x.x rule,
+│   │   even if the user never says "v1" → references/v1/ (v1 and v3 are NOT API-compatible,
+│   │   so "same behavior" from a 2.x rule means the same v1 API, not a v3 rewrite)
+│   ├─ User explicitly asked for v3 → references/v3/
+│   └─ User has no preference / unsure / new rule with no 2.x history → default to v3 → references/v3/
 └─ Not sure / need concepts first → references/overview.md
 ```
 
@@ -56,6 +63,6 @@ Which kind of device?
 ## In This Skill
 
 - [overview.md](./references/overview.md) — what a rule is, v1 vs v3 mapping, real-world use cases
-- [v1/](./references/v1/README.md) — Rule Engine v1 (Gateway 2.x.x) reference, patterns, gotchas
-- [v3/](./references/v3/README.md) — Rule Engine v3 (Gateway 3.x.x) reference, patterns, gotchas
+- [v1/](./references/v1/README.md) — Rule Engine v1 reference, patterns, gotchas
+- [v3/](./references/v3/README.md) — Rule Engine v3 reference, patterns, gotchas
 - [devices/README.md](./references/devices/README.md) — how rules interact with native and blueprint-integrated devices
