@@ -13,7 +13,7 @@ A **rule** is a Lua script that defines this automation behavior. It runs on the
 | Runs on | Enapter Gateway 2.x.x, Enapter Gateway 3.x.x | Enapter Gateway 3.x.x |
 | Reference docs | developers.enapter.com/docs/reference/rules/ | v3.developers.enapter.com/reference/rules/ |
 
-v1 and v3 are **not** API-compatible. Always confirm the target Rule Engine version before writing or porting a rule — see [v1/](./v1/README.md) or [v3/](./v3/README.md).
+v1 and v3 are **not** API-compatible. Always confirm the target Rule Engine version before writing or porting a rule — see [v1/README.md](./v1/README.md) or [v3/README.md](./v3/README.md).
 
 On Gateway 3.x.x, both versions run, so default to v3 for new rules unless the user is unsure — v1 is mainly for rules carried over unchanged from a Gateway 2.x.x deployment.
 
